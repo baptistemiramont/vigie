@@ -1,0 +1,37 @@
+name: Joindre le serveur
+description: Charge la clé de déploiement et fait confiance à la clé d'hôte du serveur, pour que ssh et rsync le joignent sous le nom « server »
+
+inputs:
+  ssh-private-key:
+    description: La clé privée de déploiement
+    required: true
+  server-ip:
+    description: L'adresse du serveur
+    required: true
+  server-host-key:
+    description: La clé d'hôte publique du serveur ; sans elle, la clé que présente le serveur est acceptée telle quelle
+    required: false
+
+runs:
+  using: composite
+  steps:
+    - name: Charger la clé de déploiement
+      uses: webfactory/ssh-agent@e83874834305fe9a4a2997156cb26c5de65a8555 # v0.10.0
+      with:
+        ssh-private-key: ${{ inputs.ssh-private-key }}
+
+    # La clé est enregistrée sous l'alias « server » : une nouvelle adresse pour le même serveur la garde valide.
+    - name: Faire confiance à la clé d'hôte du serveur
+      shell: bash
+      env:
+        SERVER_IP: ${{ inputs.server-ip }}
+        SERVER_HOST_KEY: ${{ inputs.server-host-key }}
+      run: |
+        mkdir -p ~/.ssh
+        if [ -n "$SERVER_HOST_KEY" ]; then
+          printf 'server %s\n' "$SERVER_HOST_KEY" >> ~/.ssh/known_hosts
+        else
+          echo "::warning::Le secret SERVER_HOST_KEY manque : la clé d'hôte que présente le serveur est acceptée sans vérification"
+          ssh-keyscan -t ed25519 "$SERVER_IP" 2>/dev/null | sed 's/^[^ ]*/server/' >> ~/.ssh/known_hosts
+        fi
+        printf 'Host server\n  HostName %s\n  HostKeyAlias server\n  User ubuntu\n  StrictHostKeyChecking yes\n' "$SERVER_IP" >> ~/.ssh/config

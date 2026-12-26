@@ -1,0 +1,45 @@
+# vigie-api.baptistemiramont.fr, sur le nginx de l'hôte : l'agent, sur 3300 (compose.yml). Le déploiement
+# l'installe avec son certificat par installer-site.sh.
+
+# La PWA ouverte relit toutes les quelques secondes ; au-delà, c'est quelqu'un qui essaie des clés.
+limit_req_zone $binary_remote_addr zone=vigie_api:1m rate=2r/s;
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name vigie-api.baptistemiramont.fr;
+
+    location /.well-known/acme-challenge/ {
+        root /var/www/html;
+        try_files $uri =404;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name vigie-api.baptistemiramont.fr;
+
+    ssl_certificate     /etc/letsencrypt/live/vigie-api.baptistemiramont.fr/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/vigie-api.baptistemiramont.fr/privkey.pem;
+    include snippets/tls-params.conf;
+
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header X-Content-Type-Options nosniff always;
+
+    client_max_body_size 16k;
+
+    location / {
+        limit_req zone=vigie_api burst=20 nodelay;
+
+        proxy_pass http://127.0.0.1:3300;
+        proxy_set_header Host $host;
+    }
+
+    error_log  /var/log/nginx/vigie-api.baptistemiramont.fr-error.log;
+    access_log /var/log/nginx/vigie-api.baptistemiramont.fr-access.log;
+}
