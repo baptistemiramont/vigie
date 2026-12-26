@@ -1,0 +1,6 @@
+[
+	{ "nom": "portfolio", "url": "https://baptistemiramont.fr/" },
+	{ "nom": "formulix", "url": "https://formulix.baptistemiramont.fr/" },
+	{ "nom": "music-metrics", "url": "https://music-metrics.baptistemiramont.fr/", "app": "music-metrics" },
+	{ "nom": "ubi", "url": "https://ubi.baptistemiramont.fr/", "app": "ubi" }
+]
