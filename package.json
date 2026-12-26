@@ -1,0 +1,36 @@
+{
+	"name": "vigie",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"description": "L'état des services de mon VPS, et de quoi les relancer, depuis mon téléphone.",
+	"engines": {
+		"node": ">=24",
+		"pnpm": ">=10"
+	},
+	"packageManager": "pnpm@10.14.0",
+	"scripts": {
+		"dev": "pnpm --recursive --parallel dev",
+		"build": "pnpm --recursive build",
+		"lint": "eslint .",
+		"lint:fix": "eslint . --fix",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"typecheck": "pnpm --recursive typecheck",
+		"test": "pnpm --recursive test",
+		"test:proxy": "pnpm --filter @vigie/agent test:proxy",
+		"cles": "pnpm --silent --filter @vigie/agent cles"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.16.0",
+		"eslint-config-prettier": "^10.1.9",
+		"eslint-plugin-prettier": "^5.5.7",
+		"eslint-plugin-react-hooks": "^7.1.1",
+		"eslint-plugin-simple-import-sort": "^14.0.0",
+		"globals": "^17.15.0",
+		"prettier": "^3.10.2",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.74.0"
+	}
+}
