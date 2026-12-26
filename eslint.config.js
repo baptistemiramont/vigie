@@ -40,6 +40,11 @@ export default tseslint.config(
 			"react-hooks/exhaustive-deps": "error"
 		}
 	},
+	// Les scripts servis tels quels par le site, hors de Vite.
+	{
+		files: ["apps/web/public/**/*.js"],
+		languageOptions: { globals: globals.browser }
+	},
 	{
 		files: ["apps/web/src/sw.ts"],
 		languageOptions: { globals: globals.serviceworker }
