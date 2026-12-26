@@ -7,6 +7,7 @@ import { Alertes } from "./Alertes";
 import { CarteApp } from "./CarteApp";
 import { Etat } from "./Etat";
 import { duree, heure, octets, pourcent } from "./formats";
+import { SelecteurTheme } from "./SelecteurTheme";
 
 /** Rapide pendant un Geste, pour en voir la fin ; tranquille sinon. */
 const rythme = (releve: TReleve | undefined): number =>
@@ -138,6 +139,7 @@ export const Tableau = ({ quitter }: { quitter: () => void }) => {
 			)}
 
 			<footer>
+				<SelecteurTheme />
 				<Alertes />
 				<button
 					type="button"
