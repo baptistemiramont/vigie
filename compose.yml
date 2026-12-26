@@ -1,0 +1,78 @@
+# La production, sur le VPS : l'agent, derrière le nginx de l'hôte (deploy/site.nginx), et le proxy par lequel
+# il parle à Docker. La PWA, elle, est servie par GitHub Pages. Les images arrivent du déploiement : rien ne se
+# construit ni ne se télécharge sur le VPS, que Docker Hub refuse parfois (429).
+name: vigie
+
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  agent:
+    image: vigie-agent:latest
+    pull_policy: never
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - proxy
+    # Seul nginx, sur le même hôte, joint l'agent.
+    ports:
+      - 127.0.0.1:3300:3300
+    # CLE_EMPREINTE et les clés VAPID, écrites par le déploiement depuis le secret ENV_VARS.
+    env_file: .env
+    environment:
+      DOCKER_URL: http://proxy:2375
+      DOSSIER_DONNEES: /donnees
+    volumes:
+      # Les appareils abonnés et les pannes en cours.
+      - donnees:/donnees
+    networks:
+      - default
+      - docker
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3300/sante').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    # Un geste en cours se finit avant l'arrêt : une app ne reste pas arrêtée entre son arrêt et sa relance.
+    stop_grace_period: 3m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    logging: *journaux
+
+  proxy:
+    image: nginx:1.30-alpine-slim
+    pull_policy: never
+    restart: unless-stopped
+    entrypoint: ["nginx", "-c", "/etc/nginx/proxy.nginx", "-g", "daemon off;"]
+    volumes:
+      - ./deploy/proxy.nginx:/etc/nginx/proxy.nginx:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    # Un réseau sans accès au dehors, que seul l'agent partage.
+    networks:
+      - docker
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m
+    logging: *journaux
+
+networks:
+  docker:
+    internal: true
+
+volumes:
+  donnees:
