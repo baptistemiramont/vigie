@@ -1,0 +1,260 @@
+:root {
+	color-scheme: light dark;
+	--fond: light-dark(#f4f5f2, #14171a);
+	--surface: light-dark(#ffffff, #1f2429);
+	--texte: light-dark(#14171a, #f4f5f2);
+	--discret: light-dark(#5a6169, #a3abb3);
+	--filet: light-dark(#d9dcd6, #343b42);
+	--marche: light-dark(#1b7a45, #5fd394);
+	--demarre: light-dark(#8a5a00, #ffc24b);
+	--panne: light-dark(#b3261e, #ff8a80);
+	font-family: system-ui, sans-serif;
+	line-height: 1.45;
+	background: var(--fond);
+	color: var(--texte);
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+	margin: 0;
+	padding: 0;
+}
+
+ul {
+	list-style: none;
+}
+
+main {
+	max-width: 60rem;
+	margin: 0 auto;
+	padding: calc(1.5rem + env(safe-area-inset-top)) 1rem calc(2rem + env(safe-area-inset-bottom));
+}
+
+h1 {
+	font-size: 1.9rem;
+	line-height: 1.15;
+}
+
+h2 {
+	margin: 2rem 0 0.75rem;
+	font-size: 1.1rem;
+}
+
+h3 {
+	font-size: 1.05rem;
+	overflow-wrap: anywhere;
+}
+
+small,
+header p {
+	color: var(--discret);
+	font-size: 0.85rem;
+}
+
+button,
+input {
+	min-height: 2.75rem;
+	padding: 0 1rem;
+	border: 1px solid var(--filet);
+	border-radius: 0.5rem;
+	background: var(--surface);
+	color: inherit;
+	font: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+button:disabled {
+	opacity: 0.5;
+	cursor: default;
+}
+
+:focus-visible {
+	outline: 3px solid var(--demarre);
+	outline-offset: 2px;
+}
+
+.principal {
+	border-color: var(--texte);
+	background: var(--texte);
+	color: var(--fond);
+}
+
+.danger {
+	border-color: var(--panne);
+	background: var(--panne);
+	color: var(--fond);
+}
+
+.erreur {
+	color: var(--panne);
+}
+
+.bandeau {
+	margin-top: 1rem;
+	padding: 0.75rem 1rem;
+	border: 1px solid var(--panne);
+	border-radius: 0.5rem;
+	color: var(--panne);
+}
+
+.perime {
+	opacity: 0.6;
+}
+
+.connexion {
+	display: grid;
+	align-content: center;
+	justify-items: center;
+	gap: 1rem;
+	min-height: 100dvh;
+	max-width: 24rem;
+}
+
+.connexion img {
+	border-radius: 1rem;
+}
+
+.connexion form {
+	display: grid;
+	gap: 0.5rem;
+	width: 100%;
+}
+
+.connexion .principal {
+	margin-top: 0.5rem;
+}
+
+.jauges {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+	gap: 1rem;
+	margin-top: 1.5rem;
+}
+
+.jauge > div {
+	display: flex;
+	justify-content: space-between;
+}
+
+meter {
+	display: block;
+	width: 100%;
+	height: 0.75rem;
+}
+
+.cartes {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+	gap: 0.75rem;
+}
+
+.carte {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding: 1rem;
+	border: 1px solid var(--filet);
+	border-radius: 0.75rem;
+	background: var(--surface);
+}
+
+.tete,
+.lignes li {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.conteneurs li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.5rem;
+	font-size: 0.9rem;
+}
+
+.point {
+	width: 0.55rem;
+	height: 0.55rem;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.marche {
+	color: var(--marche);
+}
+
+.demarre {
+	color: var(--demarre);
+}
+
+.panne {
+	color: var(--panne);
+}
+
+.arret {
+	color: var(--discret);
+}
+
+.etat {
+	flex-shrink: 0;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: auto;
+}
+
+.actions button {
+	flex: 1;
+}
+
+.lignes li {
+	padding: 0.75rem 0;
+	border-bottom: 1px solid var(--filet);
+}
+
+.lignes a {
+	flex: 1;
+	color: inherit;
+}
+
+dialog {
+	width: min(24rem, calc(100% - 2rem));
+	padding: 1.25rem;
+	border: 1px solid var(--filet);
+	border-radius: 0.75rem;
+	background: var(--surface);
+	color: inherit;
+}
+
+dialog::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}
+
+dialog p {
+	margin: 0.5rem 0 1.25rem;
+}
+
+footer {
+	display: grid;
+	justify-items: start;
+	gap: 0.75rem;
+	margin-top: 2.5rem;
+}

@@ -1,0 +1,59 @@
+# Ce que l'agent peut demander à Docker, et rien d'autre (documents/adr/0001) : la liste des conteneurs, et
+# démarrer ou arrêter l'un d'eux. Ni le détail d'un conteneur, qui porte ses secrets, ni en créer un, qui
+# donnerait la main sur tout le VPS.
+#
+# Root dans ce conteneur, à qui appartient la socket ; il n'a aucune capacité et aucun port publié (compose.yml).
+# D'où la ligne « initgroups failed » au démarrage, sans conséquence : il n'a pas à changer de groupe.
+user root;
+worker_processes 1;
+pid /tmp/nginx.pid;
+error_log /dev/stderr warn;
+
+events {
+    worker_connections 64;
+}
+
+http {
+    access_log off;
+    server_tokens off;
+    client_body_temp_path /tmp/client;
+    proxy_temp_path /tmp/proxy;
+    fastcgi_temp_path /tmp/fastcgi;
+    uwsgi_temp_path /tmp/uwsgi;
+    scgi_temp_path /tmp/scgi;
+
+    upstream docker {
+        server unix:/var/run/docker.sock;
+    }
+
+    server {
+        listen 2375;
+
+        # Un arrêt ne répond qu'une fois le conteneur arrêté.
+        proxy_read_timeout 180s;
+        proxy_http_version 1.1;
+        proxy_set_header Host docker;
+        proxy_set_header Connection "";
+        # Ni corps ni paramètre ne passe : chaque appel est écrit ici en entier.
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+
+        location = /containers/json {
+            if ($request_method != GET) {
+                return 403;
+            }
+            proxy_pass http://docker/containers/json?all=true;
+        }
+
+        location ~ "^/containers/(?<conteneur>[0-9a-f]{64})/(?<verbe>start|stop)$" {
+            if ($request_method != POST) {
+                return 403;
+            }
+            proxy_pass http://docker/containers/$conteneur/$verbe;
+        }
+
+        location / {
+            return 403;
+        }
+    }
+}

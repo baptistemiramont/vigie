@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+	<head>
+		<meta charset="UTF-8" />
+		<!-- La clé d'accès vit dans le stockage de cette page : rien d'autre que son propre code n'y tourne. -->
+		<meta
+			http-equiv="Content-Security-Policy"
+			content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self' %VITE_AGENT_URL%; base-uri 'none'; form-action 'none'"
+		/>
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1, viewport-fit=cover"
+		/>
+		<meta
+			name="theme-color"
+			content="#f4f5f2"
+			media="(prefers-color-scheme: light)"
+		/>
+		<meta
+			name="theme-color"
+			content="#14171a"
+			media="(prefers-color-scheme: dark)"
+		/>
+		<meta
+			name="robots"
+			content="noindex"
+		/>
+		<title>Vigie</title>
+		<link
+			rel="icon"
+			href="%BASE_URL%favicon.svg"
+			type="image/svg+xml"
+		/>
+		<link
+			rel="apple-touch-icon"
+			href="%BASE_URL%apple-touch-icon-180x180.png"
+		/>
+	</head>
+	<body>
+		<div id="racine"></div>
+		<script
+			type="module"
+			src="/src/main.tsx"
+		></script>
+	</body>
+</html>

@@ -1,0 +1,119 @@
+name: Déploiement
+on:
+  push:
+    branches: [main]
+    paths: ["**", "!**.md"]
+  workflow_dispatch:
+
+# Un déploiement à la fois, jamais coupé en route.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    uses: ./.github/workflows/verifications.yml
+
+  # L'agent d'abord : la PWA neuve ne doit pas parler à un agent ancien.
+  agent:
+    needs: verifications
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Construire l'image de l'agent
+        run: docker build --file apps/agent/Dockerfile --tag vigie-agent:latest .
+
+      - name: Joindre le serveur
+        uses: ./.github/actions/ssh-server
+        with:
+          ssh-private-key: ${{ secrets.SERVER_SSH_KEY }}
+          server-ip: ${{ secrets.SERVER_IP }}
+          server-host-key: ${{ secrets.SERVER_HOST_KEY }}
+
+      # Par SSH : aucun registre, et Docker Hub refuse parfois le VPS (429).
+      - name: Envoyer les images
+        run: |
+          proxy=$(sed -n 's/^ *image: \(nginx:.*\)$/\1/p' compose.yml)
+          docker pull --quiet "$proxy"
+          docker save vigie-agent:latest "$proxy" | gzip | ssh server "gunzip | docker load"
+
+      - name: Déposer le compose et la configuration
+        run: |
+          ssh server "mkdir -p ~/vigie"
+          rsync --recursive --times --verbose --delete --relative compose.yml deploy server:~/vigie/
+
+      # Par l'entrée standard de SSH : les valeurs n'apparaissent ni dans le script ni dans les journaux.
+      - name: Écrire l'environnement du serveur
+        env:
+          ENV_VARS: ${{ secrets.ENV_VARS }}
+        run: |
+          if [ -z "$ENV_VARS" ]; then
+            echo "::error::Le secret ENV_VARS manque : lance « pnpm cles »"
+            exit 1
+          fi
+          printf '%s\n' "$ENV_VARS" | ssh server "umask 077 && cat > ~/vigie/.env"
+
+      - name: Installer le site nginx et son certificat
+        run: ssh server "sudo bash ~/vigie/deploy/installer-site.sh"
+
+      # Le proxy lit sa configuration à son démarrage : il redémarre à chaque déploiement pour prendre la nouvelle.
+      - name: Démarrer l'agent
+        run: |
+          ssh server << 'EOF'
+            set -euo pipefail
+            cd ~/vigie
+            docker compose up --detach --wait --wait-timeout 120 --remove-orphans
+            docker compose restart proxy
+            docker image prune --force
+          EOF
+
+      - name: Vérifier que l'agent répond
+        run: curl --fail --silent --show-error --retry 5 --retry-all-errors https://vigie-api.baptistemiramont.fr/sante
+
+  pwa:
+    needs: agent
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Installer pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Installer Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Construire la PWA
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @vigie/web build
+
+      - name: Garder la PWA
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: apps/web/dist
+
+      - name: Publier sur GitHub Pages
+        id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

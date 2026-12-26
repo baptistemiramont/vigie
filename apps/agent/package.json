@@ -1,0 +1,31 @@
+{
+	"name": "@vigie/agent",
+	"private": true,
+	"version": "0.0.0",
+	"type": "module",
+	"description": "L'agent de Vigie sur le VPS : lit l'état des apps, joue les gestes et envoie les alertes.",
+	"scripts": {
+		"dev": "tsx watch --env-file-if-exists=.env src/index.ts",
+		"build": "tsup",
+		"start": "node dist/index.js",
+		"cles": "tsx src/cles.ts",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run --exclude '**/*.docker.test.ts'",
+		"test:proxy": "vitest run docker.test"
+	},
+	"dependencies": {
+		"@hono/node-server": "^2.1.11",
+		"@vigie/schemas": "workspace:*",
+		"hono": "^4.13.23",
+		"web-push": "^3.6.7",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"@types/web-push": "^3.6.4",
+		"tsup": "^9.0.0",
+		"tsx": "^4.23.15",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}

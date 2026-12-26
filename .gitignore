@@ -1,0 +1,21 @@
+node_modules
+dist
+dev-dist
+*.tsbuildinfo
+coverage
+
+# Environnement et données locales
+.env
+.env.*
+!.env.example
+apps/agent/donnees
+
+# Éditeurs et système
+.vscode
+.idea
+.DS_Store
+*.log
+*.local
+
+# Outils IA
+.claude/**/*.local.*

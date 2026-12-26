@@ -1,0 +1,47 @@
+# Le Guet : vu de l'extérieur, l'agent répond-il encore ? S'il est tombé, seul ou avec tout le VPS, il n'envoie plus
+# d'alerte : c'est l'échec de ce workflow, et le mail de GitHub, qui prévient.
+name: Guet
+on:
+  schedule:
+    # Toutes les dix minutes, hors des heures rondes où GitHub prend du retard.
+    - cron: "3-53/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: read
+
+concurrency:
+  group: guet
+
+jobs:
+  guet:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      # Trois essais sur une minute : un déploiement ne sonne pas.
+      - name: Joindre l'agent
+        id: agent
+        run: |
+          for essai in 1 2 3; do
+            if curl --fail --silent --max-time 10 --output /dev/null https://vigie-api.baptistemiramont.fr/sante; then
+              echo "repond=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 25
+          done
+          echo "repond=false" >> "$GITHUB_OUTPUT"
+
+      # Un mail par heure de panne, pas un toutes les dix minutes : les passages qui suivent un échec se taisent.
+      - name: Prévenir
+        if: steps.agent.outputs.repond == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          recents=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow guet.yml --status completed --limit 5 --json conclusion --jq '[.[] | select(.conclusion == "failure")] | length')
+          if [ "$recents" -gt 0 ]; then
+            echo "::warning::L'agent ne répond toujours pas, déjà signalé il y a moins d'une heure."
+            exit 0
+          fi
+          echo "::error::L'agent de Vigie ne répond pas : le VPS est tombé, ou l'agent est arrêté."
+          exit 1
