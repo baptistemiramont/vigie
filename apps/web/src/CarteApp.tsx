@@ -3,6 +3,7 @@ import { estEnCours, type TApp, type TGeste } from "@vigie/schemas";
 import { useRef } from "react";
 
 import { jouerGeste } from "./agent";
+import { ancreApp } from "./ancres";
 import { Etat } from "./Etat";
 
 const GESTES: Record<TGeste, { verbe: string; enCours: string; consequence: string }> = {
@@ -82,7 +83,11 @@ export const CarteApp = ({ app, joignable }: TCarteAppProps) => {
 	const gestes: TGeste[] = app.etat === "arret" ? ["demarrer"] : ["relancer", "arreter"];
 
 	return (
-		<li className="carte">
+		<li
+			id={ancreApp(app)}
+			tabIndex={-1}
+			className="carte"
+		>
 			<div className="tete">
 				<h3>{app.nom}</h3>
 				<Etat

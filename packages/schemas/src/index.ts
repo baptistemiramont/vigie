@@ -35,6 +35,9 @@ export type TSite = z.infer<typeof schemaSite>;
 const schemaJauge = z.object({ total: z.number(), utilise: z.number(), pourcent: z.number() });
 export type TJauge = z.infer<typeof schemaJauge>;
 
+/** Le disque alerte sur le téléphone et passe devant à l'accueil, au même seuil. */
+export const disqueSeRemplit = ({ pourcent }: TJauge): boolean => pourcent > 90;
+
 export const schemaVps = z.object({
 	disque: schemaJauge,
 	memoire: schemaJauge,

@@ -28,6 +28,10 @@ _Avoid_: action, commande
 L'état d'une App ou d'un Site qui devrait répondre et ne répond pas.
 _Avoid_: erreur, incident
 
+**Trame** :
+Un carré sans nom par App et par Site, qui montre d'un coup d'œil l'état de l'ensemble.
+_Avoid_: grille, mosaïque
+
 **Arrêtée** :
 L'état d'une App dont tous les Conteneurs ont été arrêtés exprès, ce qui n'est pas une Panne.
 _Avoid_: éteinte, down
@@ -48,6 +52,8 @@ _Avoid_: ping, uptime
 
 - Une **App** a un ou plusieurs **Conteneurs**, et une **App** à moitié arrêtée est en **Panne**
 - Un **Site** qui dépend d'une **App** arrêtée est arrêté avec elle, pas en **Panne**
+- Une **Panne**, un **Geste** qui échoue ou un disque presque plein passent devant la **Trame** ; une **App** **Arrêtée**, non
+- Une **App** passée devant y reste jusqu'à ce qu'elle remarche ou soit **Arrêtée**
 - Un **Geste** porte sur une **App** entière, jamais sur un seul **Conteneur**, et un seul à la fois par **App**
 - Une **Panne** donne au plus une **Alerte**, et une autre à son retour
 - Vigie est elle-même une **App**, affichée mais sans **Geste** : arrêtée, elle ne pourrait plus se rallumer

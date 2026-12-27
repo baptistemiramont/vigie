@@ -7,7 +7,7 @@ décisions dans `documents/adr/`, la mise en place et la production dans `docume
 
 - Monorepo **pnpm** : `apps/web` (React, Vite, TanStack Query, PWA sur GitHub Pages), `apps/agent` (Hono sur
   Node 24, sur le VPS), `packages/schemas` (Zod, importé en TypeScript brut par les deux).
-- **TypeScript 6**, ESLint et Prettier (tabs, largeur 120), Vitest côté agent.
+- **TypeScript 6**, ESLint et Prettier (tabs, largeur 120), Vitest.
 
 ## Commandes
 
