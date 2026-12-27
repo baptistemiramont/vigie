@@ -1,4 +1,4 @@
-import { type TEtat, type TJauge, type TNotification } from "@vigie/schemas";
+import { disqueSeRemplit, type TEtat, type TJauge, type TNotification } from "@vigie/schemas";
 import { z } from "zod";
 
 /** Ce qui se surveille : une App, un Site, le disque ou Docker, avec ce qui s'annonce de lui. */
@@ -20,15 +20,14 @@ export type TSuivi = z.infer<typeof schemaSuivi>;
  */
 const DELAIS_ALERTE_MS = { panne: 2 * 60_000, demarre: 10 * 60_000 };
 
-const SEUIL_DISQUE = 90;
-/** Sous le seuil, sans quoi un disque qui oscille autour de lui alerterait à chaque relevé. */
+/** Sous le seuil d'alerte, sans quoi un disque qui oscille autour de lui alerterait à chaque relevé. */
 const REARMEMENT_DISQUE = 85;
 
-export const sujetDisque = ({ pourcent }: TJauge): TSujet => ({
+export const sujetDisque = (disque: TJauge): TSujet => ({
 	cle: "disque",
-	etat: pourcent > SEUIL_DISQUE ? "panne" : pourcent > REARMEMENT_DISQUE ? "stable" : "marche",
-	panne: { titre: "Le disque du VPS se remplit", corps: `Il est plein à ${Math.round(pourcent)} %.` },
-	retour: { titre: "Le disque du VPS respire", corps: `Il est redescendu à ${Math.round(pourcent)} %.` }
+	etat: disqueSeRemplit(disque) ? "panne" : disque.pourcent > REARMEMENT_DISQUE ? "stable" : "marche",
+	panne: { titre: "Le disque du VPS se remplit", corps: `Il est plein à ${Math.round(disque.pourcent)} %.` },
+	retour: { titre: "Le disque du VPS respire", corps: `Il est redescendu à ${Math.round(disque.pourcent)} %.` }
 });
 
 /**
