@@ -144,6 +144,93 @@ button:disabled {
 	margin-top: 0.5rem;
 }
 
+.devant {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 1.5rem;
+}
+
+.devant .carte,
+.devant .lignes li,
+.devant .jauge {
+	padding: 1rem;
+	border: 1px solid var(--panne);
+	border-radius: 0.75rem;
+	background: var(--surface);
+}
+
+.devant .lignes {
+	display: grid;
+	gap: 0.75rem;
+}
+
+.trame {
+	display: grid;
+	gap: 1rem;
+	margin-top: 1.5rem;
+}
+
+.trame h2 {
+	margin: 0 0 0.5rem;
+}
+
+.trame h2 small {
+	font-weight: 400;
+}
+
+.trame ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}
+
+.carre {
+	display: grid;
+	place-items: center;
+	width: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: currentColor;
+}
+
+/* La panne et l'arrêt se reconnaissent aussi à leur forme, sans les couleurs. */
+.carre.panne {
+	border-radius: 0;
+}
+
+.carre.panne::after {
+	content: "";
+	width: 60%;
+	height: 0.4rem;
+	background: var(--fond);
+}
+
+.carre.arret {
+	border: 3px solid currentColor;
+	background: none;
+}
+
+/* Le carré touché n'a pas de nom : ce qu'il ouvre se montre. */
+.carte:focus,
+.lignes li:focus {
+	outline: 3px solid var(--texte);
+	outline-offset: 2px;
+}
+
+details {
+	margin-top: 1.5rem;
+}
+
+summary {
+	padding: 0.75rem 0;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+details h2 {
+	margin-top: 1rem;
+}
+
 .jauges {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));

@@ -8,7 +8,8 @@
 		"dev": "vite",
 		"build": "tsc --noEmit -p tsconfig.json && vite build",
 		"preview": "vite preview",
-		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json"
+		"typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+		"test": "vitest run"
 	},
 	"dependencies": {
 		"@tanstack/react-query": "^5.108.4",
@@ -28,6 +29,7 @@
 		"@vitejs/plugin-react": "^6.3.1",
 		"typescript": "^6.0.3",
 		"vite": "^8.4.1",
-		"vite-plugin-pwa": "^2.0.0"
+		"vite-plugin-pwa": "^2.0.0",
+		"vitest": "^5.1.2"
 	}
 }
